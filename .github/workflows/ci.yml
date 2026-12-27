@@ -53,6 +53,30 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build --output-on-failure
 
+  windows-build-and-test:
+    name: Windows build + tests
+    # The image build-binaries.yml makes the Windows release on. MSVC turns down
+    # code GCC and Clang take, so a green Linux build says nothing about it.
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Configure
+        run: cmake -B build -DNME_BUILD_PLUGIN=OFF
+
+      - name: Build
+        env:
+          # MSBuild compiles a project's files one at a time unless told otherwise
+          CL: /MP
+        run: cmake --build build --config Release
+
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
   asan-tests:
     name: Tests under AddressSanitizer
     runs-on: ubuntu-22.04
