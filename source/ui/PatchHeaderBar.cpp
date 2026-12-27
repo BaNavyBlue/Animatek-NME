@@ -1224,8 +1224,10 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
             }
             else if (result == CcPicker::chooseId)
             {
+                // Made out here: in the inner lambda's capture list MSVC takes `this` for the lambda (C2440)
+                const juce::Component::SafePointer<PatchHeaderBar> safeThis(this);
                 CcPicker::open(patch, currentMidiCtrl, clickedAt,
-                    [safe = juce::Component::SafePointer<PatchHeaderBar>(this), forPatch = patch, morphIndex](int cc)
+                    [safe = safeThis, forPatch = patch, morphIndex](int cc)
                     {
                         if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
                             safe->midiCtrlAssignCallback(ms, mm, morphIndex, cc);

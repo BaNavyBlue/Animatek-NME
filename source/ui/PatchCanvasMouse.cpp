@@ -3268,8 +3268,10 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
             }
             else if (result == CcPicker::chooseId)
             {
+                // Made out here: in the inner lambda's capture list MSVC takes `this` for the lambda (C2440)
+                const juce::Component::SafePointer<PatchCanvas> safeThis(this);
                 CcPicker::open(patch, currentMidiCtrl, clickedAt,
-                    [safe = juce::Component::SafePointer<PatchCanvas>(this), forPatch = patch,
+                    [safe = safeThis, forPatch = patch,
                      section, module = m.getContainerIndex(), id = pd2->index](int cc)
                     {
                         if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
